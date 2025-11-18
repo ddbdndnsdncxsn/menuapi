@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Menu</title>
+    <style>
+        /* Basic CSS styles */
+        body { font-family: Arial, sans-serif; }
+        .vegetarian { color: green; }
+        .category { font-weight: bold; }
+        .item { margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>Welcome to Our Restaurant</h1>
+    <button id="fullMenu">View Full Menu</button>
+    <button id="vegetarianMenu">View Vegetarian Options</button>
+    <button id="menuCategories">View Categories</button>
+    <div id="menuContainer"></div>
+
+    <script>
+        document.getElementById('fullMenu').onclick = function() {
+            fetch('/menu')
+            .then(response => response.json())
+            .then(data => {
+                displayMenu(data);
+            });
+        };
+
+        document.getElementById('vegetarianMenu').onclick = function() {
+            fetch('/menu/vegetarian')
+            .then(response => response.json())
+            .then(data => {
+                displayMenu(data);
+            });
+        };
+
+        document.getElementById('menuCategories').onclick = function() {
+            fetch('/menu/categories')
+            .then(response => response.json())
+            .then(data => {
+                displayCategories(data.categories);
+            });
+        };
+
+        function displayMenu(items) {
+            const container = document.getElementById('menuContainer');
+            container.innerHTML = ''; // Clear previous content
+            items.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.classList.add('item');
+                itemDiv.innerHTML = `
+                    <span>${item.name} (${item.isVegetarian ? '<span class="vegetarian">Vegetarian</span>' : 'Non-Vegetarian'})</span><br>
+                    <span class="category">${item.category}</span> - ₹${item.price}<br>
+                    <small>${item.description}</small>
+                `;
+                container.appendChild(itemDiv);
+            });
+        }
+
+        function displayCategories(categories) {
+            const container = document.getElementById('menuContainer');
+            container.innerHTML = ''; // Clear previous content
+            categories.forEach(category => {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.classList.add('category');
+                categoryDiv.innerHTML = `${category.name} - ${category.itemCount} items`;
+                container.appendChild(categoryDiv);
+            });
+        }
+    </script>
+</body>
+</html>
